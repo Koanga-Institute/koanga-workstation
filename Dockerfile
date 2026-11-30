@@ -10,7 +10,7 @@ COPY --chmod=0755 files/scripts /build_files/
 COPY *.pub /keys/
 
 # Base Image
-FROM quay.io/almalinuxorg/atomic-desktop-gnome:10@sha256:4422497c6b09367a93198cb412ebcec7efd38c4355f07c3b6a0633afb0e2c582 AS base
+FROM quay.io/almalinuxorg/atomic-desktop-gnome:10@sha256:ec62feb2ed92550480859ed8c91e90f36366d292f252958011b97060cbd6672b AS base
 
 # Builds Fuji Xerox's GPL printer driver into /out
 FROM base AS fuji-driver
