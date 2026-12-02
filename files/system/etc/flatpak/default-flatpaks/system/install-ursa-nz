@@ -3,3 +3,4 @@
 # Apps each machine installs for every account from the ursa.nz repo. One Flatpak ID a line.
 
 nz.ursa.Onym
+nz.ursa.LabelRelay

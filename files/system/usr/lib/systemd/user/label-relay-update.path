@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 ursa.nz <code@ursa.nz>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Starts label-relay-update.service each time Flatpak installs a new print client.
+
+[Unit]
+Description=Watch for a new Kōanga print client
+
+[Path]
+PathChanged=/var/lib/flatpak/app/nz.ursa.LabelRelay/x86_64/stable/active
+Unit=label-relay-update.service
+
+[Install]
+WantedBy=graphical-session.target

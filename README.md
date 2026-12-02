@@ -11,7 +11,9 @@ Kōanga Workstation is the desktop image for Kōanga's shared machines, built on
 
 A machine starts signed in to the Kōanga account. That account has no password and no admin rights, and its screen never locks. The sign-in screen signs it back in thirty seconds after anyone signs out. The admin account is made at install.
 
-Each machine installs ungoogled Chromium, ONLYOFFICE, VLC and HandBrake from Flathub the first time it starts with internet, and Onym from the ursa.nz Flatpak repo, which is the remote `ursa-nz`. Chromium is the only browser, and its launcher shows Chromium's name and blue icon. GNOME Software keeps the apps up to date.
+Each machine installs ungoogled Chromium, ONLYOFFICE, VLC and HandBrake from Flathub the first time it starts with internet. It installs Onym and Kōanga's print client from the ursa.nz Flatpak repo, which is the remote `ursa-nz`. Chromium is the only browser, and its launcher shows Chromium's name and blue icon. GNOME Software keeps the apps up to date.
+
+The print client runs only on a machine with `/etc/label-relay/env`, the packing computer. There a user unit starts it at sign-in and restarts it after each update. A printer icon in the top bar shows whether it can print, and opens Quick Settings, where the Printers tile lists its lines.
 
 Chromium's Home button goes to koanga.org.nz and its address bar searches with DuckDuckGo, and both are locked. It has uBlock Origin and the Chromium Web Store add-on from its first start. It checks spelling against the Australian and British dictionaries.
 
@@ -105,7 +107,7 @@ lpstat -v
 systemctl --failed
 ```
 
-`bootc status` shows the image `ghcr.io/koanga-institute/koanga-workstation:latest`. Flatpak lists five apps. `lpstat` lists the Fuji. No unit has failed.
+`bootc status` shows the image `ghcr.io/koanga-institute/koanga-workstation:latest`. Flatpak lists six apps. `lpstat` lists the Fuji. No unit has failed.
 
 ## Look after a machine
 
@@ -137,6 +139,29 @@ Edit `files/system/usr/share/koanga-workstation/ssh/admin-keys` and push. Each m
 
 Ungoogled Chromium has no add-on updater. The Chromium Web Store add-on shows a badge when a newer one is out, and anyone can install it from there. To put a newer one in the image, change its version and SHA-256 in `files/scripts/55-chromium.sh` and push.
 
+### Make a machine the packing computer
+
+Add the label printer as below. Then write the site's address in the print client's env file, and restart.
+
+```sh
+sudo install -d -m 755 /etc/label-relay
+echo 'SITE_URL=https://koanga.org.nz' | sudo tee /etc/label-relay/env
+sudo systemctl reboot
+```
+
+After the restart the printer icon is in the top bar. Pair the client with the hub and choose its printers, as the [print client's README](https://lab.ursa.nz/koanga.nz/tukutuku/-/blob/main/tools/label-relay/README.md) says under Set up on Linux.
+
+### Check the print client
+
+Run these as the Kōanga account, in Terminal on the packing computer.
+
+```sh
+systemctl --user status label-relay
+journalctl --user -u label-relay -n 20
+```
+
+The unit is active, and the journal ends with the client's lines, such as `Labels on TD4`.
+
 ### Add a USB label printer
 
 CUPS's Zebra ZPL driver is in the image. Plug the printer in, find its address, then add it.
@@ -152,8 +177,10 @@ sudo lpadmin -p Labels -E -v 'usb://...' -m drv:///sample.drv/zebra.ppd
 | --- | --- |
 | The apps a machine installs from Flathub | `files/system/etc/flatpak/default-flatpaks/system/install` |
 | The apps a machine installs from ursa.nz | `files/system/etc/flatpak/default-flatpaks/system/install-ursa-nz` |
+| The print client's start, its restart after an update, and its background permission | `files/system/usr/lib/systemd/user/label-relay.service`, with `label-relay-update.path` and `label-relay-update.service` beside it |
+| The print client's top-bar icon, Printers tile and notifications | `files/system/usr/share/gnome-shell/extensions/label-relay@ursa.nz/` |
 | The default browser | `files/system/etc/xdg/mimeapps.list` |
-| The default wallpaper, the dock, the keyboard, the icon theme and the screen lock | `files/system/etc/dconf/db/local.d/00-koanga-workstation` |
+| The default wallpaper, the dock and the other extensions, the keyboard, the icon theme and the screen lock | `files/system/etc/dconf/db/local.d/00-koanga-workstation` |
 | The wallpapers on offer | `files/system/usr/share/backgrounds/koanga/`, one `Koanga_<colourway>_<width>x<height>.png` for each screen shape |
 | The sign-in logo | `files/system/etc/dconf/db/gdm.d/00-koanga-workstation` |
 | The boot screen | `files/system/usr/share/plymouth/themes/koanga/koanga.plymouth` and `files/scripts/30-branding.sh` |
@@ -182,6 +209,7 @@ sudo lpadmin -p Labels -E -v 'usb://...' -m drv:///sample.drv/zebra.ppd
 shellcheck files/scripts/*.sh files/scripts/stages/*.sh files/scripts/iso/*.sh files/system/usr/libexec/koanga-workstation/* tests/*.sh
 reuse lint
 ruru . --skip licence.copyright,licence.identifier
+systemd-analyze --user verify files/system/usr/lib/systemd/user/*
 ```
 
 The two skipped rules expect ursa.nz on every file. `PROVENANCE.md` lists the files that credit someone else.
@@ -201,7 +229,9 @@ The code is GPL-3.0-or-later. The files from AlmaLinux's template are GPL-3.0-on
 
 ## Caveats
 
-Every step above ran in a virtual machine with UEFI firmware. A real machine, a Wi-Fi join and both label printers are untried. The installer also starts on BIOS firmware, and an install there is untried.
+Every step above ran in a virtual machine with UEFI firmware. A real machine, a Wi-Fi join and both label printers are untried. The print client's extension ran in a headless GNOME Shell from the image, against a fake client. The client, its units and the extension are untried together on the packing computer.
+
+The print client must be in the ursa.nz repo before an image that lists it reaches a machine. Until then the app install logs that it couldn't install it, and installs the other apps. The installer also starts on BIOS firmware, and an install there is untried.
 
 The printers were tried on Kōanga's network from a container of the image. Both Brothers set up without a driver, and the Fuji printed two collated copies.
 

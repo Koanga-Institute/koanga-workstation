@@ -20,5 +20,5 @@ lock-enabled=false
 disable-lock-screen=true
 
 [org/gnome/shell]
-enabled-extensions=['dash-to-dock@micxgx.gmail.com']
+enabled-extensions=['dash-to-dock@micxgx.gmail.com', 'label-relay@ursa.nz']
 favorite-apps=['io.github.ungoogled_software.ungoogled_chromium.desktop', 'org.onlyoffice.desktopeditors.desktop', 'org.gnome.Nautilus.desktop']

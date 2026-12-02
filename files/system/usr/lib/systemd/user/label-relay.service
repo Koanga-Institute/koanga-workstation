@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 ursa.nz <code@ursa.nz>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Runs the Kōanga print client in the session, on a machine with /etc/label-relay/env alone.
+
+[Unit]
+Description=Kōanga print client
+ConditionPathExists=/etc/label-relay/env
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=dbus
+BusName=nz.ursa.LabelRelay
+EnvironmentFile=/etc/label-relay/env
+ExecStartPre=-/usr/bin/flatpak permission-set background background nz.ursa.LabelRelay yes
+ExecStart=/usr/bin/flatpak run nz.ursa.LabelRelay -site ${SITE_URL}
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 ursa.nz <code@ursa.nz>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Restarts the print client where it runs, onto the version Flatpak installed.
+
+[Unit]
+Description=Restart the Kōanga print client after an update
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --user try-restart label-relay.service
