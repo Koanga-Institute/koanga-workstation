@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the apps listed for the ursa.nz Flatpak repo. Called by koanga-ursa-nz-apps.service.
+# Installs each app listed for the ursa.nz Flatpak repo, one at a time. Called by koanga-ursa-nz-apps.service.
 # SPDX-FileCopyrightText: 2026 ursa.nz <code@ursa.nz>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -20,5 +20,13 @@ if [[ "${#missing_apps[@]}" -eq 0 ]]; then
     exit 0
 fi
 
-echo "Installing ${missing_apps[*]} from ${REMOTE_NAME}"
-flatpak install --system --noninteractive "${REMOTE_NAME}" "${missing_apps[@]}"
+failed_apps=()
+for app_id in "${missing_apps[@]}"; do
+    echo "Installing ${app_id} from ${REMOTE_NAME}"
+    flatpak install --system --noninteractive "${REMOTE_NAME}" "${app_id}" || failed_apps+=("${app_id}")
+done
+
+if [[ "${#failed_apps[@]}" -gt 0 ]]; then
+    echo "Couldn't install ${failed_apps[*]} from ${REMOTE_NAME}" >&2
+    exit 1
+fi
