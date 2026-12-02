@@ -1,0 +1,11 @@
+/*
+SPDX-FileCopyrightText: 2026 ursa.nz <code@ursa.nz>
+SPDX-License-Identifier: GPL-3.0-or-later
+*/
+
+/* The dots' colours, from the Adwaita palette. Each icon inside takes them. */
+.label-relay {
+  success-color: #57e389;
+  warning-color: #f6d32d;
+  error-color: #f66151;
+}

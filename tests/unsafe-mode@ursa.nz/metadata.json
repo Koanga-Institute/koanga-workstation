@@ -1,0 +1,6 @@
+{
+  "uuid": "unsafe-mode@ursa.nz",
+  "name": "Unsafe mode for the checks",
+  "description": "Lets check_extension.py read the shell with Eval.",
+  "shell-version": ["49"]
+}

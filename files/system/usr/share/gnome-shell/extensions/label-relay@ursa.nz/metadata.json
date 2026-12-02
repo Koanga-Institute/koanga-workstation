@@ -1,0 +1,6 @@
+{
+  "uuid": "label-relay@ursa.nz",
+  "name": "Kōanga print client",
+  "description": "Shows the Kōanga print client in Quick Settings.",
+  "shell-version": ["49"]
+}

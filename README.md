@@ -179,12 +179,21 @@ sudo lpadmin -p Labels -E -v 'usb://...' -m drv:///sample.drv/zebra.ppd
 ## Checks
 
 ```sh
-shellcheck files/scripts/*.sh files/scripts/stages/*.sh files/scripts/iso/*.sh files/system/usr/libexec/koanga-workstation/*
+shellcheck files/scripts/*.sh files/scripts/stages/*.sh files/scripts/iso/*.sh files/system/usr/libexec/koanga-workstation/* tests/*.sh
 reuse lint
 ruru . --skip licence.copyright,licence.identifier
 ```
 
 The two skipped rules expect ursa.nz on every file. `PROVENANCE.md` lists the files that credit someone else.
+
+`tests/check-extension.sh` checks the print client's extension in a GNOME Shell inside the image, with no network. It runs the shell headless on private buses, with a fake client from `tests/fake_label_relay.py`. It steps the fake through each state and reads what the top bar, the Printers tile and the notifications show. It takes about two minutes. Pass the image built without root, or run it with `sudo podman` after `make image`.
+
+```sh
+tests/check-extension.sh localhost/koanga-workstation:trial
+PODMAN="sudo podman" tests/check-extension.sh
+```
+
+In a virtual machine of the image, `tests/fake_label_relay.py` steps through the states for a person to look at. Stop the client first with `systemctl --user stop label-relay`.
 
 ## Licences
 

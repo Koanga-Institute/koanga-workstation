@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<!--
+SPDX-FileCopyrightText: 2026 ursa.nz <code@ursa.nz>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+  <g fill="#2e3436">
+    <path d="M4 1h8v3H4z"/>
+    <path d="M3 5h10a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2z"/>
+    <path d="M4 11h8v4H4z"/>
+  </g>
+</svg>
